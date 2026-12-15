@@ -1,0 +1,660 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="icon" href="data:,"><title>DataSentinel · Repair studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#182e3b;font:14px 'Segoe UI',sans-serif}header,.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{background:#102f3d;color:white;padding:15px 3%}header b{font-size:21px;margin-right:22px}header button{border:none;background:#244857;color:white}header span{margin-left:auto;color:#8be6ce}main{padding:24px 3%}h1{font-size:25px;margin:0;overflow-wrap:anywhere}h2{font-size:16px;margin:0 0 10px}button,select,input{font:inherit;border:1px solid #cedae0;border-radius:7px;background:white;color:inherit;padding:8px;max-width:100%}button{cursor:pointer;font-weight:600;padding:8px 13px}button:hover{border-color:#098976;color:#078573;background:#e3faf5}button:disabled{opacity:.45;cursor:default}.go{background:#007968;color:white;border-color:#007968}small,p{color:#56707d;line-height:1.55}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;margin:18px 0}article,aside,dialog{background:white;border:1px solid #dbe3e7;border-radius:12px;padding:16px;min-width:0}strong{display:block;font-size:24px;margin-top:5px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:15px}.scroll{overflow:auto;max-height:55vh}table{border-collapse:separate;border-spacing:0;text-align:left;width:100%;white-space:pre}td,th{padding:11px 12px;border-bottom:1px solid #e5ebef;max-width:340px;overflow:auto}th{position:sticky;top:0;background:#edf3f6;z-index:1}td{cursor:pointer}.issue{background:#fff3db;color:#945300}.pick{box-shadow:inset 0 0 0 2px #008674;background:#ddf6ef}.locked{background:#edf0f3;color:#677783}aside input:not([type=checkbox]),aside select{width:100%;margin:4px 0 7px}label{display:block;margin:5px 0}input[type=checkbox]{accent-color:#007968;vertical-align:middle}hr{border:0;border-top:1px solid #e3eaed;margin:15px 0}dialog{width:min(850px,95vw);color:inherit}dialog::backdrop{background:#102f3d77}summary{cursor:pointer;font-weight:600;margin:10px 0}#msg{color:#006a60;font-weight:600;overflow-wrap:anywhere}#grid th button{padding:3px 6px;font-size:11px}#log{line-height:2;overflow-wrap:anywhere}.right{margin-left:auto}@media(max-width:850px){.layout{grid-template-columns:1fr}}
+
+body{background:#f1f5fa;color:#172e48;font-family:Inter,"Segoe UI",sans-serif}
+header{background:#112841;padding:16px 3%;box-shadow:0 4px 18px #18335918}
+header button{background:#203c57}header b{letter-spacing:-.6px}
+main{max-width:1700px;margin:auto}
+h1{font-size:28px;letter-spacing:-.6px}#origin{font-size:10px;font-weight:700;letter-spacing:1.8px;color:#08796b}
+.metrics article{position:relative;overflow:hidden;font-size:13px;color:#516681;font-weight:600}
+.metrics strong{font-size:28px;color:#123557}
+.metrics article:after{content:"";position:absolute;height:4px;bottom:0;left:0;right:0;background:#1a9988}
+.metrics article:nth-child(n+3):after{background:#e4a13d}
+article,aside,dialog{box-shadow:0 4px 14px #25496608;border-color:#dce5ef}
+.toolbox{margin:16px 0;gap:7px}.toolbox button{padding:10px 14px}
+.flow{padding:12px;margin:8px 0;background:#edf6f6;border-left:4px solid #0b8578;border-radius:6px;cursor:grab}
+#grid{border:1px solid #dde5ec;border-radius:9px}
+#grid td{min-width:64px}#grid tr:hover{background:#eff9f8}
+#grid td:first-child{color:#62778a;background:#f6f9fc}
+dialog{padding:24px;border-radius:16px}dialog h2{font-size:20px}
+button:focus-visible{outline:3px solid #53c9c0}textarea{width:100%}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(2,1fr)}.toolbox .right{margin-left:0}header button{font-size:12px}main{padding:14px}}
+
+#health{display:grid;grid-template-columns:repeat(3,1fr) auto;align-items:center;gap:26px;background:#152f49;color:#f2f6fc;padding:18px 22px;border-radius:14px;font-size:13px}
+#health button{background:#a5f3dc;border:0;color:#103c35}
+#health b{font-variant-numeric:tabular-nums}
+.track{height:6px;background:#415873;border-radius:9px;margin-top:10px;overflow:hidden}
+.track div{height:100%;background:#59d7bb;border-radius:9px}
+#health>div:nth-child(2) .track div{background:#9cbfff}
+#health>div:nth-child(3) .track div{background:#ffbd79}
+@media(max-width:850px){#health{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){#health{grid-template-columns:1fr}}
+
+.sortbar{margin:12px 0}.sortbar label{font-weight:600}.sortbar select{max-width: min(100%,230px)}
+#grid{max-height:68vh;overflow-anchor:none}
+#grid td{white-space:nowrap;height:44px;line-height:20px;padding:0 10px;text-overflow:ellipsis;overflow:hidden}
+#grid th{height:46px;padding:0 6px;white-space:nowrap;overflow:hidden}
+#grid th .sortBtn{color:#174261;font-size:13px;max-width:calc(100% - 80px);text-overflow:ellipsis;overflow:hidden;vertical-align:middle;background:transparent;border:none}
+#grid th[aria-sort=descending],#grid th[aria-sort=ascending]{background:#cdf2e6}
+#grid th .sortBtn:hover{color:#006b55;text-decoration:underline}
+#grid td:first-child,#grid th:first-child{position:sticky;left:0}
+#grid th:first-child{z-index:3}
+</style>
+<header><b>◈ DataSentinel</b><button onclick="studio()">Repair studio</button><button onclick="monitor()">Inbox monitor</button><button onclick="historyView()">History</button><button onclick="library()">Saved versions</button><span>● Local workspace</span></header>
+<main id=desk>
+<div class=bar><div><small id=origin>DEMO DATA</small><h1 id=name></h1></div><select class=right id=encoding aria-label=Encoding><option>utf-8-sig</option><option>utf-16</option><option>cp1252</option></select><button onclick="$('file').click()">Import file</button><input hidden type=file id=file accept=".csv,.tsv,.xlsx,.json,.jsonl,.txt,.log,.parquet,.db,.sqlite,.sqlite3"><select hidden id=sheet aria-label=Sheet></select><button id=why hidden onclick="why()">Why held?</button><button class=go onclick="checkpoint()">Save checkpoint</button><button onclick="download('csv')">CSV</button><button onclick="download('json')">JSON</button></div>
+<small>CSV · TSV · XLSX · SQLite · Parquet · JSON / JSONL · TXT / LOG &nbsp; / &nbsp; Save a checkpoint or export before closing or changing datasets.</small>
+<div class=metrics id=metrics></div><div id=health></div>
+<div class="bar toolbox">
+<button class=go onclick="assistant()">✦ Assistant</button>
+<button onclick="pipeline()">Pipeline builder</button>
+<button onclick="guard(languageLab)">Languages</button>
+<button onclick="guard(fuzzy)">Similar values</button>
+<button onclick="guard(inspectOutliers)">Outliers</button>
+<button onclick="pipeline(['median'])">Fill missing</button>
+<button class=right onclick="connect()">＋ Connect data</button>
+</div>
+<div class=layout><article>
+<div class=bar><h2 style="margin:0">Data explorer</h2><button class=right id=undo onclick="move(false)">Undo</button><button id=redo onclick="move(true)">Redo</button><button onclick="resetScope()">Clear selection</button></div>
+<p>Click cells to select them, or tick rows and columns. Amber marks issues. Lock columns to exclude them.</p>
+<div class="bar sortbar"><label for=sortField>Sort by</label>
+<select id=sortField onchange="setSort(+this.value,true)"></select>
+<select aria-label="Sort direction" id=sortWay onchange="setSort(sortColumn,this.value==='desc')"><option value=desc>High to low · Z–A</option><option value=asc>Low to high · A–Z</option></select>
+<button id=resetOrder onclick="setSort(-1,true)">Reset order</button><button id=exportExcel class="go right" onclick="guard(exportWorkbook)">Export Excel</button></div>
+<div class=scroll id=grid tabindex=0 aria-label="All rows"></div>
+<div class=bar style="margin-top:12px"><span id=pages></span><small>Row numbers stay with the original records.</small><b class=right id=scope></b></div>
+<p id=msg role=status></p><details><summary>Column profiles & issue counts</summary><div class=scroll id=profiles></div></details>
+<details><summary>Potential matches · review only</summary><p>Exact repeated rows and equivalent values from your alias list. No rows are merged.</p><div id=matches></div></details>
+</article><aside><h2>01 &nbsp; Limit the scope</h2>
+<label>Original row numbers<input id=range placeholder="All or 1-5, 8, 12"></label>
+<label>Cell script<select id=script><option>All</option><option>Latin</option><option>Devanagari</option><option>Kannada</option><option>Mixed</option><option>Other</option><option>Neutral</option></select></label>
+<small>Script applies to the whole cell. It does not identify its language.</small>
+<select id=field aria-label="Filter column"></select><select id=op aria-label=Condition><option>contains</option><option>equals</option><option>is blank</option><option>greater than</option><option>less than</option></select><input id=query placeholder="Filter value">
+<hr><h2>02 &nbsp; Repair rules</h2>
+<label><input type=checkbox id=space checked> Trim & collapse spaces</label>
+<label><input type=checkbox id=nfc checked> Normalize Unicode (NFC)</label>
+<label><input type=checkbox id=digits> Convert decimal digits to 0–9</label>
+<label><input type=checkbox id=lower> Lowercase text</label>
+<label><input type=checkbox id=alias> Standardize known aliases</label>
+<details><summary>Edit alias groups</summary><small>Canonical value first. Separate aliases with |</small><textarea id=aliases rows=4 style="width:100%">Bengaluru|Bangalore|ಬೆಂಗಳೂರು|बेंगलुरु
+Mumbai|मुंबई|ಮುಂಬೈ</textarea></details>
+<input id=fill placeholder="Fill blanks with…"><input id=find placeholder="Find literal text…"><input id=replace placeholder="Replace with…">
+<button class=go style="width:100%" onclick="preview()">Preview repairs →</button>
+<details><summary>Reusable rules</summary><p>Save repair operations only in this browser. Select your scope again before applying.</p><button onclick="recipe(true)">Save</button> <button onclick="recipe(false)">Load</button></details>
+</aside></div></main>
+<main hidden id=inbox><h1>Inbox monitor</h1><p>Place related UTF-8 files in the project's inbox folder. The first valid file sets the baseline. Checks run every 15 seconds while the server runs.</p><div class=bar><button class=go onclick="editPolicy()">Configure automation</button><button onclick="library()">Open results</button><b id=status></b></div><br><article id=log></article></main>
+<dialog id=modal><button style="float:right" onclick="$('modal').close()">Close</button><h2 id=title></h2><div id=body></div></dialog>
+<script>
+let reasons=[],baselineFields=[]
+const offline=typeof location!=='undefined' && location.protocol==='file:'
+if(offline){
+ document.querySelector('header span').textContent='Offline · CSV, TSV, TXT only'
+ document.querySelector('button[onclick="monitor()"]').hidden=true
+ document.getElementById('file').accept='.csv,.tsv,.txt,.log'
+ document.querySelector('#desk > small').textContent='Offline mode · CSV, TSV and text. Start.cmd adds monitoring, more formats and SQLite. Export before closing.'
+}
+function parseLocal(name,text){
+ const ext=name.toLowerCase().split('.').pop()
+ if(['txt','log'].includes(ext))return {name,cols:['Text'],rows:text.split(/\r?\n/).map(x=>[x]),sheets:[]}
+ if(!['csv','tsv'].includes(ext))throw Error('Use Start.cmd for this file type')
+ const sep=ext==='csv'?',':'\t',all=[]
+ let row=[],value='',quoted=false,closed=false
+ for(let i=0;i<text.length;i++){
+  let c=text[i]
+  if(quoted){
+   if(c!=='"')value+=c
+   else if(text[i+1]==='"'){value+='"';i++}
+   else{quoted=false;closed=true}
+  }else if(c===sep||c==='\r'||c==='\n'){
+   row.push(value);value='';closed=false
+   if(c!==sep){all.push(row);row=[];if(c==='\r'&&text[i+1]==='\n')i++}
+  }else if(closed)throw Error('Unexpected text after closing quote')
+  else if(c==='"'&&!value)quoted=true
+  else value+=c
+ }
+ if(quoted)throw Error('Unclosed quote')
+ if(row.length||value||closed)all.push([...row,value])
+ const headers=all.shift()
+ if(!all.length||new Set(headers).size!==headers.length||headers.some(blank)||all.some(r=>r.length!==headers.length))throw Error('Check headers and row widths')
+ return {name,cols:headers,rows:all,sheets:[]}
+}
+function browserStore(url,obj){
+ const list=JSON.parse(localStorage.dsVersions||'[]')
+ if(obj){
+  const id=(list[0]?.[0]||0)+1
+  localStorage.setItem('ds-'+id,JSON.stringify(obj))
+  list.unshift([id,new Date().toLocaleString(),obj.data.name,'Browser checkpoint',obj.data.rows.length])
+  localStorage.dsVersions=JSON.stringify(list)
+  return {id}
+ }
+ if(url==='/versions')return {items:list}
+ return JSON.parse(localStorage.getItem('ds-'+url.split('/').pop()))
+}
+async function api(url,obj){
+ if(offline)return browserStore(url,obj)
+ const res=await fetch(url,obj?{method:'POST',headers:{'Content-Type':'application/json','X-Local':'1'},body:JSON.stringify(obj)}:{})
+ const out=await res.json()
+ if(!res.ok)throw Error(out.error||'Request failed')
+ return out
+}
+async function checkpoint(){
+ try{
+  let v=await api('/versions',{data,changes,future,reasons,locked:[...locks]})
+  $('msg').textContent='Saved checkpoint #'+v.id+' on this computer.'
+ }catch(e){alert('Could not save checkpoint. '+e.message)}
+}
+async function library(){
+ try{
+  let {items}=await api('/versions')
+  popup('Saved versions','<p>Opening a snapshot replaces this session. Save a checkpoint first to keep your current edits.</p><div class=scroll>'+ (items.map(([id,time,n,k,count])=>'<div class=bar><div><b>#'+id+' · '+esc(k)+'</b> &nbsp; '+esc(n)+'<br><small>'+esc(time)+' · '+count+' rows</small></div><button class=right onclick="openVersion('+id+')">Open</button></div><hr>').join('')||'No saved versions yet.')+'</div>')
+ }catch(e){alert(e.message)}
+}
+async function openVersion(id){
+ if((changes.length||future.length)&&!confirm('Replace the active session with version #'+id+'?'))return
+ try{
+  let v=await api('/versions/'+id)
+  $('modal').close();studio();$('sheet').hidden=true;sourceFile=null
+  init(v.data)
+  changes=v.changes||[];future=v.future||[];reasons=v.reasons||[];locks=new Set(v.locked||[])
+  $('origin').textContent='SAVED VERSION #'+id
+  $('why').hidden=!reasons.length
+  draw()
+ }catch(e){alert(e.message)}
+}
+function why(){
+ popup('Quarantine details','<div class=scroll>'+reasons.map(([r,t],i)=>'<p>Row '+(i+1)+' · Original row '+r+' · '+esc(t)+'</p>').join('')+'</div>')
+}
+async function editPolicy(){
+ try{
+  let d=await api('/events')
+  if(!d.base)return alert('Add a baseline file to inbox first.')
+  baselineFields=Object.keys(d.base.fields)
+  let c=d.policy||{},tick=v=>v?' checked':''
+  popup('Inbox automation','<p>Applies to future files only. Any drift alert holds the entire batch. Otherwise only rows that fail the checks below are held. Results are stored locally in Saved versions.</p><label><input type=checkbox id=enabled'+tick(c.enabled)+'> Enable automatic processing</label><label><input type=checkbox id=duplicates'+tick(c.duplicates)+'> Hold repeated rows after cleanup</label><div class=scroll><table><tr><th>Column<th>Require value<th>Trim ends + NFC</tr>'+baselineFields.map((x,i)=>'<tr><td>'+esc(x)+'<td><input type=checkbox id=req'+i+tick(c.required?.includes(x))+'><td><input type=checkbox id=fix'+i+tick(c.clean?.includes(x))+'></tr>').join('')+'</table></div><button class=go onclick="savePolicy()">Save automation</button>')
+ }catch(e){alert(e.message)}
+}
+async function savePolicy(){
+ try{
+  let list=p=>baselineFields.filter((_,i)=>$(p+i).checked)
+  await api('/policy',{enabled:$('enabled').checked,duplicates:$('duplicates').checked,required:list('req'),clean:list('fix')})
+  $('modal').close();monitor()
+ }catch(e){alert(e.message)}
+}
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let data,changes,future,selected=new Set(),rows=new Set(),cols=new Set(),locks=new Set(),issues,sourceFile,activeSheet=0
+const digits=/\p{Nd}/gu, blank=x=>!x.trim(), tidy=x=>x.trim().replace(/[ \t]+/g,' '),key=x=>tidy(x.normalize()).toLowerCase()
+function decimal(c){let n=c.codePointAt(0),i=n;while(i>0&&/\p{Nd}/u.test(String.fromCodePoint(i-1)))i--;return (n-i)%10}
+function script(x){
+let a=new Set()
+for(const c of x)if(/[\p{L}\p{Nd}]/u.test(c)&&!/[0-9]/.test(c))a.add(/\p{Script=Latin}/u.test(c)?'Latin':/\p{Script=Kannada}/u.test(c)?'Kannada':/\p{Script=Devanagari}/u.test(c)?'Devanagari':'Other')
+return a.size>1?'Mixed':[...a][0]||'Neutral'}
+function aliases(){let m=new Map();for(let line of $('aliases').value.split('\n')){let parts=line.split('|').map(x=>x.trim());for(let x of parts)if(x&&parts[0])m.set(key(x),parts[0])}return m}
+function init(d){data=d;issues=null;reasons=[];$('why').hidden=true;sortColumn=-1;descending=true;$('grid').scrollTop=0;$('grid').scrollLeft=0;
+$('sortField').innerHTML='<option value="-1">Original order</option>'+d.cols.map((c,j)=>'<option value="'+j+'">'+esc(c)+'</option>').join('')
+changes=[];future=[];locks.clear();$('name').textContent=d.name;$('field').innerHTML='<option value="">No row condition</option>'+d.cols.map((x,j)=>'<option value="'+j+'">'+esc(x)+'</option>').join('');$('msg').textContent='';resetScope();analyze()}
+function analyze(){
+sortRows()
+let gaps=0,dirty=0,dup=0,seen=new Map(),pairs=[],dict=aliases(),groups=new Map()
+let stats=data.cols.map(()=>[0,0,0,new Set()])
+issues=data.rows.map((r,i)=>{
+let id=JSON.stringify(r);if(seen.has(id)){dup++;if(pairs.length<40)pairs.push('Repeated rows '+seen.get(id)+' and '+(i+1))}else seen.set(id,i+1)
+return r.map((x,j)=>{
+let s=stats[j],a=dict.get(key(x));if(a){let k=j+':'+a;if(!groups.has(k))groups.set(k,new Set());groups.get(k).add(x)}
+if(blank(x)){gaps++;s[0]++;return 'Blank'}
+s[3].add(script(x));if(Number.isFinite(Number(x.replace(digits,decimal))))s[2]++
+if(x!==tidy(x)||x!==x.normalize()){dirty++;s[1]++;return 'Spacing or Unicode'}
+return ''})})
+for(let [k,v] of groups)if(v.size>1)pairs.push(data.cols[Number(k.split(':')[0])]+': '+[...v].join(' ↔ '))
+$('matches').innerHTML=pairs.map(esc).join('<br>')||'No matches'
+let total=data.rows.length*data.cols.length
+let gauges=[['Completeness',100*(1-gaps/total)],['Text consistency',100*(1-dirty/Math.max(1,total-gaps))],['Unique rows',100*(1-dup/data.rows.length)]]
+$('health').innerHTML=gauges.map(([t,v])=>'<div>'+t+'<b style="float:right">'+v.toFixed(1)+'%</b><div class=track><div style="width:'+v+'%"></div></div></div>').join('')+'<button onclick="guard(suggestFromProfile)">Review suggestions →</button>'
+$('metrics').innerHTML=[['Rows',data.rows.length],['Columns',stats.length],['Blank cells',gaps],['Text issues',dirty],['Repeated rows',dup]].map(([k,v])=>'<article>'+k+'<strong>'+v.toLocaleString()+'</strong></article>').join('')
+$('profiles').innerHTML='<table><tr><th>Field<th>Blank<th>Text issues<th>Numeric<th>Scripts</tr>'+stats.map((s,j)=>'<tr><td>'+esc(data.cols[j])+'<td>'+s.slice(0,3).join('<td>')+'<td>'+[...s[3]].join(', ')+'</tr>').join('')+'</table>';draw()}
+function resetScope(){for(let s of [selected,rows,cols])s.clear();for(let id of ['range','query','field'])$(id).value='';$('script').value='All';if(issues&&issues.length===data.rows.length)draw()}
+function toggle(s,k){if(s.has(k))s.delete(k);else s.add(k);draw()}
+let order=[],sortColumn=-1,descending=true,firstPaint=-1
+const natural=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'})
+const scale={k:1e3,thousand:1e3,l:1e5,lac:1e5,lakh:1e5,cr:1e7,crore:1e7,m:1e6,mn:1e6,million:1e6,b:1e9,bn:1e9,billion:1e9}
+function sortValue(value){
+ let x=value.trim().normalize('NFKC').toLowerCase().replace(digits,decimal)
+ if(!x||/^(?:n\/?a|null|unknown|not available|undisclosed|[-—–])$/.test(x))return [3]
+ let date=x.match(/^(\d{1,4})[/.\\-](\d{1,2})[/.\\-](\d{1,4})$/)
+ if(date&&(date[1].length===4||date[3].length===4)){
+  let [y,m,d]=date[1].length===4?date.slice(1):date.slice(1).reverse()
+  if(+m>=1&&+m<=12&&+d>=1&&+d<=31)return [1,Date.UTC(+y,+m-1,+d),0]
+ }
+ let s=x.replace(/[₹$€£,]/g,'').replace(/\b(?:inr|usd|eur|gbp|rs|rupees?)\.?/g,' ').replace(/[–—−]/g,'-').replace(/\s+/g,' ').trim()
+ let low=/^(?:up\s*to|below|under|less than|not more than|<=?|≤)/.test(s)
+ let high=/^(?:above|over|more than|greater than|>=?|≥|at least)|(?:\+|above|more|onwards|greater|over)$/.test(s)
+ s=s.replace(/^(?:up\s*to|below|under|less than|not more than|above|over|more than|greater than|at least|between|[<>]=?|[≤≥])\s*/,'').replace(/\s*(?:(?:and|or|&)\s*)?(?:above|more|onwards|greater|over|\+|%)$/,'').replace(/\.$/,'').trim()
+ const amount='([+-]?(?:\\d+(?:\\.\\d+)?|\\.\\d+))\\s*(thousand|lakh|lac|crore|cr|million|billion|mn|bn|k|l|m|b)?s?\\.?'
+ let parts=s.match(new RegExp('^'+amount+'(?:\\s*(?:-|to|and)\\s*'+amount+')?$'))
+ if(parts){
+  let [,a,u,b,v]=parts
+  let first=+a*(scale[u||v]||1),last=b===undefined?first:+b*(scale[v||u]||1)
+  return [0,low?0:Math.min(first,last),high?Infinity:Math.max(first,last)]
+ }
+ return [2,x]
+}
+function sortRows(){
+ order=Array.from({length:data.rows.length},(_,i)=>i)
+ if(sortColumn<0)return
+ let keys=data.rows.map(r=>sortValue(r[sortColumn]))
+ order.sort((i,j)=>{
+  const a=keys[i],b=keys[j]
+  if(a[0]!==b[0])return a[0]-b[0]
+  let cmp=a[0]===3?0:a[0]===2?natural.compare(a[1],b[1]):a[1]-b[1]||a[2]-b[2]
+  return cmp?(descending?-cmp:cmp):i-j
+ })
+}
+function setSort(j,down){
+ sortColumn=j;descending=down;sortRows();$('grid').scrollTop=0;draw()
+}
+function toggleSort(j){setSort(j,j===sortColumn?!descending:true)}
+function tick(s,k,v){return '<input type=checkbox '+(s.has(k)?'checked':'')+' onchange="selected.clear();toggle('+v+','+k+')">'}
+function draw(){
+ const n=order.length
+ $('undo').disabled=!changes.length;$('redo').disabled=!future.length
+ $('scope').textContent=selected.size?selected.size+' individual cells':(rows.size||n)+' rows × '+data.cols.filter((_,j)=>!locks.has(j)&&(!cols.size||cols.has(j))).length+' columns'
+ $('pages').textContent='All '+n.toLocaleString()+' rows'
+ $('exportExcel').textContent=sortColumn<0?'Export Excel':'Export sorted Excel'
+ $('exportExcel').title='Download all '+n.toLocaleString()+' rows in the displayed order (.xlsx)'
+ $('sortField').value=String(sortColumn)
+ $('sortWay').value=descending?'desc':'asc'
+ $('sortWay').disabled=sortColumn<0
+ $('resetOrder').disabled=sortColumn<0
+ const g=$('grid'),top=g.scrollTop||0,left=g.scrollLeft||0
+ const widths=data.cols.map(c=>Math.max(174,Math.min(340,112+c.length*8)))
+ g.onscroll=null
+ g.innerHTML='<table style="table-layout:fixed;min-width:'+(widths.reduce((a,b)=>a+b,0)+108)+'px"><colgroup><col style="width:108px">'+widths.map(w=>'<col style="width:'+w+'px">').join('')+'</colgroup><thead><tr><th>Row #</th>'+data.cols.map((x,j)=>'<th aria-sort="'+(sortColumn!==j?'none':descending?'descending':'ascending')+'">'+tick(cols,j,'cols')+'<button class=sortBtn title="Sort '+esc(x)+'" onclick="toggleSort('+j+')">'+esc(x)+' '+(sortColumn!==j?'↕':descending?'↓':'↑')+'</button> <button onclick="toggle(locks,'+j+')">'+(locks.has(j)?'Unlock':'Lock')+'</button></th>').join('')+'</tr></thead><tbody id=records></tbody></table>'
+ firstPaint=-1;paintRows(top);g.scrollTop=top;g.scrollLeft=left
+ g.onscroll=()=>paintRows(g.scrollTop)
+}
+function paintRows(top){
+ const n=order.length,large=n>1000,first=large?Math.max(0,Math.floor(top/44)-20):0
+ if(first===firstPaint)return
+ firstPaint=first
+ const last=large?Math.min(n,first+Math.max(70,Math.ceil(($('grid').clientHeight||600)/44)+42)):n
+ const gap=k=>k?'<tr aria-hidden="true"><td colspan="'+(data.cols.length+1)+'" style="height:'+k*44+'px;padding:0;border:0"></td></tr>':''
+ $('records').innerHTML=gap(first)+order.slice(first,last).map(i=>'<tr data-row="'+(i+1)+'"><td>'+tick(rows,i,'rows')+(i+1)+'</td>'+data.rows[i].map((x,j)=>{
+ let k=i+','+j
+ return '<td dir=auto title="'+esc((issues[i][j]?issues[i][j]+' · ':'')+x)+'" class="'+(locks.has(j)?'locked':selected.has(k)?'pick':issues[i][j]?'issue':'')+'" onclick="if(!locks.has('+j+')){rows.clear();cols.clear();toggle(selected,\''+k+'\')}">'+(esc(x)||'∅')+'</td>'
+ }).join('')+'</tr>').join('')+gap(n-last)
+}
+
+
+function condition(){
+let v=$('range').value.trim(),ranges=v?v.split(',').map(t=>{if(!/^\s*\d+\s*(-\s*\d+)?\s*$/.test(t))throw Error('Use ranges like 1-5, 8');let [a,b=a]=t.split('-').map(Number);if(!a||b<a||b>data.rows.length)throw Error('Check the row range');return [a,b]}):[]
+let f=$('field').value,q=$('query').value,op=$('op').selectedIndex
+if(f!==''&&op!==2&&(blank(q)||(op>2&&!Number.isFinite(+q))))throw Error('Enter a valid filter value')
+return (r,i)=>{if(ranges.length&&!ranges.some(([a,b])=>a<=i+1&&i+1<=b))return false
+if(f==='')return true;let x=r[f];return [x.includes(q),x===q,blank(x),!blank(x)&&+x>+q,!blank(x)&&+x<+q][op]}}
+function proposals(visit){
+let include=condition(),m=aliases(),out=[],lang=$('script').value
+data.rows.forEach((r,i)=>{if((rows.size&&!rows.has(i))||!include(r,i))return
+r.forEach((x,j)=>{if(locks.has(j)||(selected.size&&!selected.has(i+','+j))||(cols.size&&!cols.has(j))||(lang!=='All'&&script(x)!==lang))return
+if(visit){visit(x,i,j);return}
+let y=x
+if($('space').checked)y=tidy(y)
+if($('nfc').checked)y=y.normalize()
+if($('digits').checked)y=y.replace(digits,decimal)
+if($('lower').checked)y=y.toLowerCase()
+if($('alias').checked)y=m.get(key(y))??y
+if(blank(y)&&$('fill').value)y=$('fill').value
+if($('find').value)y=y.split($('find').value).join($('replace').value)
+if(x!==y)out.push([i,j,x,y])})})
+return out}
+function popup(t,html){$('title').textContent=t;$('body').innerHTML=html;$('modal').showModal()}
+function preview(provided){
+let p;try{p=provided??proposals()}catch(e){$('msg').textContent=e.message;return}
+if(!p.length){$('msg').textContent='No changes match the current scope and rules.';return}
+let start=0,skip=new Set()
+popup(p.length+' proposed edits','<p>All pages start checked. Uncheck individual edits to exclude them. Spaces appear as ·.</p><div class=scroll id=editTable></div><div class=bar><button id=backEdits>Previous</button><span id=position></span><button id=moreEdits>Next</button><button id=clearEdits>Uncheck all</button><button class=go id=apply>Apply approved edits</button></div>')
+function remember(){
+ for(let k=start;k<Math.min(start+250,p.length);k++){
+  if($('p'+k).checked)skip.delete(k);else skip.add(k)
+ }
+}
+function show(){
+ let end=Math.min(p.length,start+250)
+ $('position').textContent=(start+1)+'–'+end+' of '+p.length
+ $('backEdits').disabled=!start;$('moreEdits').disabled=end===p.length
+ $('editTable').innerHTML='<table><tr><th>Apply<th>Row<th>Column<th>Before<th>After</tr>'+p.slice(start,end).map(([i,j,x,y],t)=>'<tr><td><input '+(skip.has(t+start)?'':'checked')+' type=checkbox id="p'+(t+start)+'"><td>'+(i+1)+'<td>'+esc(data.cols[j])+'<td>'+esc(x.replaceAll(' ','·'))+'<td>'+esc(y.replaceAll(' ','·'))+'</tr>').join('')+'</table>'
+ $('editTable').scrollTop=0
+}
+show()
+$('moreEdits').onclick=()=>{remember();start+=250;show()}
+$('backEdits').onclick=()=>{remember();start-=250;show()}
+$('clearEdits').onclick=()=>{remember();skip=skip.size===p.length?new Set():new Set(p.keys());$('clearEdits').textContent=skip.size?'Check all':'Uncheck all';show()}
+$('apply').onclick=()=>{
+ remember();let a=p.filter((_,k)=>!skip.has(k))
+ if(p.length>250&&!confirm('Apply '+a.length+' selected edits across all pages?'))return
+ $('modal').close();if(a.length){future=[a];move(true)}
+}}
+
+function move(redo){let a=(redo?future:changes).pop();for(let [i,j,x,y] of a)data.rows[i][j]=redo?y:x;(redo?changes:future).push(a);$('msg').textContent=(redo?'Applied ':'Reverted ')+a.length+' edits.';analyze()}
+function historyView(){popup('Session history','<div class=scroll>'+changes.map((a,k)=>'<details><summary>Version '+(k+1)+' · '+a.length+' edits</summary>'+a.map(([i,j,x,y])=>esc((i+1)+' / '+data.cols[j]+': '+x+' → '+y)).join('<br>')+'</details>').join('')+'</div><p>Use Undo to revert the latest batch. History resets on reload or import.</p>')}
+function recipe(save){let ids='space nfc digits lower alias aliases fill find replace'.split(' '),v=save?{}:JSON.parse(localStorage.rules||'null');if(!v)return alert('Save a recipe first')
+for(let id of ids){let x=$(id),k=x.type==='checkbox'?'checked':'value';if(save)v[id]=x[k];else x[k]=v[id]}if(save)localStorage.rules=JSON.stringify(v);$('msg').textContent=save?'Rules saved.':'Rules loaded. Check scope before preview.';analyze()}
+// Portable OOXML writer. Store each value as literal text, including identifiers and formulas.
+function sheetZip(parts){
+ const utf=new TextEncoder(),local=[],central=[]
+ const lut=Uint32Array.from({length:256},(_,i)=>{for(let k=0;k<8;k++)i=(i>>>1)^((i&1)?0xedb88320:0);return i})
+ let offset=0,size=0
+ function pack(...fields){
+  const bytes=[]
+  for(const v of fields){let x=Array.isArray(v)?v[0]:v;bytes.push(x&255,(x>>>8)&255);if(Array.isArray(v))bytes.push((x>>>16)&255,x>>>24)}
+  return new Uint8Array(bytes)
+ }
+ for(const [path,text] of Object.entries(parts)){
+  const name=utf.encode(path),buf=utf.encode(text)
+  let crc=0xffffffff
+  for(let i=0;i<buf.length;i++)crc=(crc>>>8)^lut[(crc^buf[i])&255]
+  const common=[20,0,0,0,33,[~crc],[buf.length],[buf.length],name.length,0]
+  const h=pack([0x04034b50],...common),c=pack([0x02014b50],20,...common,0,0,0,[0],[offset])
+  local.push(h,name,buf);central.push(c,name)
+  offset+=h.length+name.length+buf.length;size+=c.length+name.length
+ }
+ let count=Object.keys(parts).length
+ return new Blob([...local,...central,pack([0x06054b50],0,0,count,count,[size],[offset],0)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})
+}
+function workbook(){
+ const core='http://schemas.openxmlformats.org/',base=core+'officeDocument/2006/relationships',ns=core+'spreadsheetml/2006/main'
+ const rel=(type,path)=>'<Relationships xmlns="'+core+'package/2006/relationships"><Relationship Id="rId1" Type="'+base+'/'+type+'" Target="'+path+'"/></Relationships>'
+ const letter=j=>(j>=26?letter(Math.floor(j/26)-1):'')+String.fromCharCode(65+j%26)
+ const names=data.cols.map((_,j)=>letter(j))
+ const width=data.cols.map((h,j)=>Math.min(56,Math.max(14,h.length+6,...data.rows.slice(0,200).map(r=>r[j].length+3))))
+ function row(values,i){
+  return '<row r="'+i+'"'+(i===1?' ht="25" customHeight="1"':'')+'>'+values.map((x,j)=>{
+   if(!x)return ''
+   if(x.length>32767||/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/.test(x))throw Error('Excel cannot store cell '+names[j]+i+'. Use JSON to preserve its full value.')
+   return '<c r="'+names[j]+i+'" t="inlineStr" s="'+(i===1?1:0)+'"><is><t xml:space="preserve">'+esc(x).replace(/\r/g,'&#13;')+'</t></is></c>'
+  }).join('')+'</row>'
+ }
+ const range='A1:'+names.at(-1)+(order.length+1)
+ return sheetZip({
+ '[Content_Types].xml':'<Types xmlns="'+core+'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>'+['workbook','worksheets/sheet1','styles'].map((f,i)=>'<Override PartName="/xl/'+f+'.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.'+['sheet.main','worksheet','styles'][i]+'+xml"/>').join('')+'</Types>',
+ '_rels/.rels':rel('officeDocument','xl/workbook.xml'),
+ 'xl/workbook.xml':'<workbook xmlns="'+ns+'" xmlns:r="'+base+'"><sheets><sheet name="Data" sheetId="1" r:id="rId1"/></sheets></workbook>',
+ 'xl/_rels/workbook.xml.rels':rel('worksheet','worksheets/sheet1.xml').replace('</Relationships>','<Relationship Id="rId2" Type="'+base+'/styles" Target="styles.xml"/></Relationships>'),
+ 'xl/styles.xml':'<styleSheet xmlns="'+ns+'"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><color rgb="FFFFFFFF"/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FF135B60"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>',
+ 'xl/worksheets/sheet1.xml':'<worksheet xmlns="'+ns+'"><dimension ref="'+range+'"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>'+width.map((w,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+w+'" customWidth="1"/>').join('')+'</cols><sheetData>'+row(data.cols,1)+order.map((id,j)=>row(data.rows[id],j+2)).join('')+'</sheetData><autoFilter ref="'+range+'"/></worksheet>'
+ })
+}
+function exportWorkbook(){
+ const url=URL.createObjectURL(workbook()),a=document.createElement('a')
+ const label=sortColumn<0?'export':data.cols[sortColumn]+(descending?' high to low':' low to high')
+ a.href=url;a.download=(data.name.replace(/\.[^.]+$/,'')+' - '+label).replace(/[\\/:*?"<>|]/g,'_').slice(0,160)+'.xlsx'
+ a.click();setTimeout(()=>URL.revokeObjectURL(url),60000)
+ $('msg').textContent='Prepared '+order.length.toLocaleString()+' rows in displayed order.'
+}
+
+
+function download(ext){let csv=ext==='csv';if(csv&&[data.cols,...data.rows].some(r=>r.some(x=>/^\s*[=+@-]/.test(x)))&&!confirm('CSV contains possible formulas. Import as text in spreadsheets or use JSON. Continue?'))return
+let ordered=order.map(i=>data.rows[i]);let content=csv?'\ufeff'+[data.cols,...ordered].map(r=>r.map(x=>'"'+x.replaceAll('"','""')+'"').join(',')).join('\r\n'):JSON.stringify(ordered.map(r=>Object.fromEntries(data.cols.map((c,j)=>[c,r[j]]))),null,2)
+let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([content]));a.download='cleaned.'+ext;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+async function load(f,s){if(changes.length&&!confirm('Discard current edits and session history?'))return false
+let b=new FormData();b.append('file',f);b.append('sheet',s);b.append('encoding',$('encoding').value)
+try{if(f.size>12*1024**2)throw Error('File exceeds 12 MB')
+let d=offline?parseLocal(f.name,new TextDecoder({'utf-8-sig':'utf-8','utf-16':'utf-16','cp1252':'windows-1252'}[$('encoding').value],{fatal:true}).decode(await f.arrayBuffer())):await (await fetch('/import',{method:'POST',headers:{'X-Local':'1'},body:b})).json();if(d.error)throw Error(d.error)
+if(d.cols.length>200||d.cols.length*d.rows.length>200000)throw Error('Limit of 200 columns and 200,000 cells')
+sourceFile=f;activeSheet=s;$('origin').textContent='LOCAL FILE';$('sheet').hidden=!d.sheets.length;$('sheet').innerHTML=d.sheets.map(esc).map(t=>'<option>'+t+'</option>').join('');$('sheet').selectedIndex=s;init(d);return true}catch(e){alert(e.message);return false}}
+$('file').onchange=async e=>{if(e.target.files.length)await load(e.target.files[0],0);e.target.value=''}
+$('sheet').onchange=async()=>{if(!await load(sourceFile,$('sheet').selectedIndex))$('sheet').selectedIndex=activeSheet}
+$('aliases').onchange=analyze
+function studio(){$('desk').hidden=false;$('inbox').hidden=true}
+async function monitor(){$('desk').hidden=true;$('inbox').hidden=false;try{let d=await(await fetch('/events')).json();if(d.error)throw Error(d.error);$('status').textContent=d.policy?.enabled?'Automation on':'Monitor only';$('log').innerHTML='<b>Baseline · '+esc(d.source||'Waiting for a file')+'</b>'+d.events.map(([t,n,a])=>'<hr>'+esc(t)+' &nbsp; <b>'+esc(n)+'</b><br>'+a.map(esc).join(' · ')).join('')}catch(e){$('log').textContent=e.message}}
+setInterval(()=>{if(!$('inbox').hidden)monitor()},15000)
+
+// Statistical and language operations share the studio's cell scope.
+const words=[
+['Name','नाम','ಹೆಸರು'],['Address','पता','ವಿಳಾಸ'],['Amount','राशि','ಮೊತ್ತ'],['Date','तारीख','ದಿನಾಂಕ'],
+['City','शहर','ನಗರ'],['India','भारत','ಭಾರತ'],['Bengaluru','बेंगलुरु','ಬೆಂಗಳೂರು'],['Mumbai','मुंबई','ಮುಂಬೈ'],
+['Yes','हाँ','ಹೌದು'],['No','नहीं','ಇಲ್ಲ'],['Pending','लंबित','ಬಾಕಿ'],['Paid','भुगतान किया गया','ಪಾವತಿಸಲಾಗಿದೆ'],
+['Order','आदेश','ಆದೇಶ'],['Price','कीमत','ಬೆಲೆ'],['Customer','ग्राहक','ಗ್ರಾಹಕ'],['Hello','नमस्ते','ನಮಸ್ಕಾರ'],
+['Thank you','धन्यवाद','ಧನ್ಯವಾದಗಳು'],['English','अंग्रेज़ी','ಇಂಗ್ಲಿಷ್'],['Hindi','हिंदी','ಹಿಂದಿ'],['Kannada','कन्नड़','ಕನ್ನಡ']]
+const langs=['English','Hindi','Kannada']
+const lexicon=new Map(words.flatMap(row=>row.map(w=>[key(w),row])))
+function numberOf(x){
+ let t=x.trim().replace(digits,decimal)
+ return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(t)&&Number.isFinite(+t)?+t:null
+}
+function quantile(a,p){let i=(a.length-1)*p,k=Math.floor(i);return a[k]+(a[Math.ceil(i)]-a[k])*(i-k)}
+function statsOf(values){
+ let a=[],counts=new Map(),mode='',max=0,total=0
+ for(let x of values)if(!blank(x)){
+  total++;let n=numberOf(x);if(n!==null)a.push(n)
+  let c=(counts.get(x)||0)+1;counts.set(x,c);if(c>max){mode=x;max=c}
+ }
+ a.sort((a,b)=>a-b)
+ const q=p=>quantile(a,p),iq=q(.75)-q(.25),numeric=a.length&&a.length===total
+ return {mode,mean:numeric?String(+(a.reduce((s,x)=>s+x,0)/a.length).toPrecision(12)):'',median:numeric?String(q(.5)):'',
+ lo:q(.25)-1.5*iq,hi:q(.75)+1.5*iq,n:a.length}
+}
+function outlier(x,s){let n=numberOf(x);return s.n>=4&&n!==null&&(n<s.lo||n>s.hi)}
+function scopeCells(){
+ let a=[];proposals((x,i,j)=>{a.push([i,j,x]);return x});return a
+}
+function inspectOutliers(){
+ let a=scopeCells(),by=new Map()
+ for(let [i,j,x] of a){if(!by.has(j))by.set(j,[]);by.get(j).push(x)}
+ by.forEach((v,j)=>by.set(j,statsOf(v)))
+ let flagged=a.filter(([i,j,x])=>outlier(x,by.get(j)))
+ popup('Outlier review · '+flagged.length,'<p>Outside 1.5 × IQR, using at least four numeric values per scoped column. Review before editing. Showing first 500.</p><div class=scroll>'+flagged.slice(0,500).map(([i,j,x])=>'<p>Row '+(i+1)+' · '+esc(data.cols[j])+' <b>'+esc(x)+'</b></p>').join('')+'</div>'+(flagged.length?'<button id=mark class=go>Select flagged cells</button>':''))
+ if(flagged.length)$('mark').onclick=()=>{selected=new Set(flagged.map(([i,j])=>i+','+j));rows.clear();cols.clear();$('modal').close();draw();$('grid').scrollTop=order.indexOf(flagged[0][0])*44}
+}
+function similarity(a,b){
+ let x=[...a],y=[...b],prev=Array.from({length:y.length+1},(_,i)=>i)
+ for(let i=1;i<=x.length;i++){
+  let d=[i];for(let j=1;j<=y.length;j++)d.push(Math.min(d[j-1]+1,prev[j]+1,prev[j-1]+(x[i-1]!==y[j-1])))
+  prev=d
+ }
+ return 1-prev[y.length]/Math.max(x.length,y.length,1)
+}
+function fuzzy(){
+ let dict=aliases(),buckets=new Map(),hits=[],count=0
+ for(let [i,j,x] of scopeCells()){
+  if(blank(x)||x.length>80)continue
+  let v=key(x),s=key(dict.get(v)||lexicon.get(v)?.[0]||v),k=j+'|'+s.slice(0,1)
+  if(!buckets.has(k))buckets.set(k,[])
+  let b=buckets.get(k)
+  for(let [r,y,w] of b){
+   if(Math.abs(w.length-s.length)>Math.max(w.length,s.length)*.25)continue
+   count++;let score=similarity(s,w)
+   if(score>=.75){hits.push([r,i,j,y,x,score]);break}
+   if(count>=40000)break
+  }
+  if(b.length<100)b.push([i,x,s])
+  if(count>=40000||hits.length>=200)break
+ }
+ popup('Similar values · '+hits.length,'<p>Review candidates, not confirmed identities. First-letter blocking, alias and glossary mapping, ≥75% edit similarity. Up to 200 results. Choose the values to edit in the grid.</p><div class=scroll>'+hits.map(([r,i,j,y,x,s])=>'<p><b>'+Math.round(s*100)+'%</b> · '+esc(data.cols[j])+' · rows '+(r+1)+' / '+(i+1)+'<br>'+esc(y)+' ↔ '+esc(x)+'</p>').join('')+'</div>')
+}
+const labels={trim:'Trim and collapse spaces',nfc:'Normalize Unicode',digits:'Normalize digits',lower:'Lowercase',mean:'Fill blanks · mean',median:'Fill blanks · median',mode:'Fill blanks · mode',forward:'Forward fill',alias:'Apply aliases',English:'Glossary → English',Hindi:'Glossary → Hindi',Kannada:'Glossary → Kannada'}
+let steps=[],dragIndex
+function pipeline(plan){
+ if(plan)steps=plan
+ popup('Build a pipeline','<p>Runs in order on the current selection. Statistics use only scoped cells. Numeric fills skip mixed columns. Forward fill follows row order. Glossary translations match complete cells.</p><div class=bar><select id=operation>'+Object.entries(labels).map(([id,t])=>'<option value="'+id+'">'+t+'</option>').join('')+'</select><button onclick="steps.push($(\'operation\').value);renderSteps()">+ Add step</button></div><div id=steps class=scroll></div><div class=bar><button onclick="localStorage.dsFlow=JSON.stringify(steps);this.textContent=\'Saved\'">Save</button><button onclick="steps=JSON.parse(localStorage.dsFlow||\'[]\').filter(s=>Object.hasOwn(labels,s));renderSteps()">Load</button><button class=go id=runFlow>Preview pipeline</button></div>')
+ $('runFlow').onclick=()=>{$('modal').close();guard(runFlow)}
+ renderSteps()
+}
+function reorder(a,b){if(b>=0&&b<steps.length){steps.splice(b,0,steps.splice(a,1)[0]);renderSteps()}}
+function renderSteps(){
+ $('steps').innerHTML=steps.map((s,i)=>'<div class="bar flow" draggable=true ondragstart="dragIndex='+i+'" ondragover="event.preventDefault()" ondrop="event.preventDefault();reorder(dragIndex,'+i+')"><b>⠿ '+(i+1)+'</b> '+labels[s]+'<button class=right onclick="reorder('+i+','+(i-1)+')">↑</button><button onclick="reorder('+i+','+(i+1)+')">↓</button><button onclick="steps.splice('+i+',1);renderSteps()">Remove</button></div>').join('')||'<p>Add a step to begin.</p>'
+}
+function flowEdits(){
+ let cells=scopeCells().map(([i,j,x])=>[i,j,x,x]),m=aliases()
+ for(let op of steps){
+  let stats=new Map(),prev=new Map()
+  if(['mean','median','mode'].includes(op)){
+   for(let [,j,,y] of cells){if(!stats.has(j))stats.set(j,[]);stats.get(j).push(y)}
+   stats.forEach((v,j)=>stats.set(j,statsOf(v)))
+  }
+  for(let c of cells){
+   let [,j,,x]=c,y=x
+   if(op==='trim')y=tidy(x)
+   if(op==='lower')y=x.toLowerCase()
+   if(op==='nfc')y=x.normalize()
+   if(op==='digits')y=x.replace(digits,decimal)
+   if(op==='alias')y=m.get(key(x))??x
+   if(langs.includes(op))y=lexicon.get(key(x))?.[langs.indexOf(op)]??x
+   if(blank(x)&&stats.has(j))y=stats.get(j)[op]||x
+   if(op==='forward'){if(!blank(x))prev.set(j,x);else y=prev.get(j)??x}
+   c[3]=y
+  }
+ }
+ return cells.filter(c=>c[2]!==c[3])
+}
+function runFlow(){preview(flowEdits())}
+function guard(fn){try{fn()}catch(e){$('msg').textContent=e.message}}
+
+// Multinomial naive Bayes trained from short local command examples.
+const corpus={
+ trim:'trim whitespace spaces spacing remove extra spaces clean whitespace strip trim text padding',
+ lower:'lowercase lower case small letters lowercase lowercase',
+ nfc:'unicode normalize unicode nfc combining accents canonical',
+ digits:'numbers digits numerals normalize hindi digits kannada digits convert numerals ascii',
+ median:'median median midpoint fill missing median',
+ mean:'mean average average arithmetic mean fill blanks',
+ mode:'mode frequent common common most frequent value',
+ forward:'previous forward fill previous carry last forward',
+ fuzzy:'duplicate duplicates repeated similar fuzzy matches',
+ outlier:'outlier outliers extreme anomalies unusual values',
+ Hindi:'translate hindi हिंदी translation hindi',
+ Kannada:'translate kannada ಕನ್ನಡ translation kannada',
+ English:'translate english english translation'}
+function classify(s){
+ let tokens=s.toLowerCase().match(/[\p{L}\p{M}]+/gu)||[],vocab=new Set(Object.values(corpus).join(' ').split(' '))
+ let known=tokens.filter(t=>vocab.has(t))
+ if(!known.length||/\b(not|except|never|only|skip|exclude|without|don't)\b/i.test(s))return null
+ let scores=Object.entries(corpus).map(([id,line])=>{
+ let a=line.split(' ');return [id,known.reduce((sum,w)=>sum+Math.log((1+a.filter(t=>t===w).length)/(a.length+vocab.size)),0)]}).sort((a,b)=>b[1]-a[1])
+ return scores[0][1]-scores[1][1]>.12?scores[0][0]:null
+}
+function assistant(){
+ popup('Cleaning assistant','<p>Small local classifier · Select your scope in the grid first. Describe operations in English, separated by “then”. No data leaves this browser.</p><input id=promptText style="width:100%" placeholder="Trim spaces then normalize digits then fill with median"><p><button id=suggest class=go>Suggest steps</button></p><div id=suggestion></div>')
+ $('suggest').onclick=()=>{
+ let plan=$('promptText').value.split(/\bthen\b|[,;]/i).map(classify)
+ if(plan.includes(null)||plan.length>1&&plan.some(s=>!labels[s])){$('suggestion').textContent='Please try a single operation such as “find duplicates”, “detect outliers” or “fill with median”. Use the grid to restrict scope.';return}
+ let diagnostic=plan[0]==='fuzzy'?fuzzy:plan[0]==='outlier'?inspectOutliers:null
+ $('suggestion').innerHTML='<p>'+plan.map(s=>labels[s]||s).join(' → ')+'</p><button id=acceptPlan>Review suggestion</button>'
+ $('acceptPlan').onclick=()=>{$('modal').close();guard(diagnostic||(()=>pipeline(plan)))}
+ }
+}
+// Parallel Indic blocks. Preserve unmapped signs and non-Indic text.
+function transcribe(x,dest){
+ const src=dest==='Hindi'?0xc80:0x900,base=dest==='Hindi'?0x900:0xc80
+ return [...x].map(c=>{
+  let offset=c.codePointAt(0)-src
+  if(offset<0||offset>0x7f||![1,2,3,5,6,7,8,9,10,11,12,15,16,19,20,0x3c,0x3d,0x3e,0x3f,0x40,0x41,0x42,0x43,0x44,0x47,0x48,0x4b,0x4c,0x4d].includes(offset)&&!(offset>=0x15&&offset<=0x39)&&!(offset>=0x66&&offset<=0x6f))return c
+  let z=String.fromCodePoint(base+offset)
+  return /\p{Assigned}/u.test(z)?z:c
+ }).join('')
+}
+
+
+
+function suggestFromProfile(){
+ let a=scopeCells(),counts=new Map(),plan=[],summary=[]
+ for(let [i,j,x] of a){
+  if(!counts.has(j))counts.set(j,{space:0,nfc:0,blank:0,digits:0})
+  let v=counts.get(j)
+  if(tidy(x)!==x)v.space++
+  if(x.normalize()!==x)v.nfc++
+  if(blank(x))v.blank++
+  if(x.replace(digits,decimal)!==x)v.digits++
+ }
+ for(let [j,v] of counts){
+  let parts=[]
+  if(v.space){parts.push(v.space+' spacing');plan.push('trim')}
+  if(v.nfc){parts.push(v.nfc+' Unicode');plan.push('nfc')}
+  if(v.digits){parts.push(v.digits+' native numerals');plan.push('digits')}
+  if(v.blank)parts.push(v.blank+' blank · review separately')
+  if(parts.length)summary.push('<p><b>'+esc(data.cols[j])+'</b> · '+parts.join(' · ')+'</p>')
+ }
+ popup('Suggested repairs','<div class=scroll>'+(summary.join('')||'<p>No blank, spacing, normalization or native digit findings in this selection.</p>')+'</div><p>These checks run locally. Native numerals may be intentional. Review all steps and remove any you do not want.</p>'+(plan.length?'<button id=quickPlan class=go>Review suggested pipeline</button>':''))
+ if(plan.length)$('quickPlan').onclick=()=>{$('modal').close();pipeline([...new Set(plan)])}
+}
+function onlinePreview(cells){
+ const target=$('target').value
+ const texts=[...new Set(cells.map(c=>c[2]).filter(x=>/\p{L}/u.test(x)))]
+ if(!texts.length||texts.length>10||texts.some(x=>x.length>500)){
+  $('translationStatus').textContent='Select 1–10 distinct text values up to 500 characters each, then reopen Languages.'
+  return
+ }
+ $('modal').close()
+ popup('Review external translation','<p>The following text will be sent to Google Translate for translation into '+esc(target)+'. Do not send sensitive data. Online access may be rate limited.</p><div class=scroll>'+texts.map(t=>'<pre style="white-space:pre-wrap">'+esc(t)+'</pre>').join('')+'</div><p id=onlineMsg></p><button class=go id=approveSend>Send these values to Google</button>')
+ let button=$('approveSend')
+ button.onclick=async()=>{
+  button.disabled=true;$('onlineMsg').textContent='Waiting for translation…'
+  try{
+   let result=await api('/online-translation',{target,texts,approved:true})
+   if(!$('modal').open||$('approveSend')!==button)return
+   let map=new Map(texts.map((x,i)=>[x,result.texts[i]]))
+   $('modal').close()
+   preview(cells.filter(c=>map.has(c[2])).map(([i,j,x])=>[i,j,x,map.get(x)]).filter(c=>c[2]!==c[3]))
+  }catch(e){if($('approveSend')===button){$('onlineMsg').textContent=e.message;button.disabled=false}}
+ }
+}
+async function dbConnect(){
+ try{
+  let {tables}=await api('/source',{})
+  if(!tables.length)throw Error('No tables found.')
+  $('dbChoice').innerHTML='<select id=tableChoice>'+tables.map(t=>'<option>'+esc(t)+'</option>').join('')+'</select> <button id=dbRead>Import table</button>'
+  $('dbRead').onclick=async()=>{
+   try{
+    let d=await api('/source',{table:$('tableChoice').value})
+    if(!$('modal').open||!$('dbRead')||changes.length&&!confirm('Replace the current session?'))return
+    $('modal').close();$('sheet').hidden=true;$('origin').textContent='DATABASE SNAPSHOT';init(d)
+   }catch(e){if($('dbChoice'))$('dbChoice').textContent=e.message}
+  }
+ }catch(e){if($('dbChoice'))$('dbChoice').textContent=e.message}
+}
+
+
+function languageLab(){
+ let cells=scopeCells(),cnt=new Map()
+ for(let [,,x] of cells)cnt.set(script(x),(cnt.get(script(x))||0)+1)
+ popup('Language studio','<p>'+[...cnt].map(([k,v])=>k+' · '+v).join(' &nbsp; / &nbsp; ')+'</p><p>Scripts describe characters. A shared script does not uniquely identify a language. Select specific cells before translating.</p><select id=target>'+langs.map(l=>'<option>'+l+'</option>').join('')+'</select> <button class=go id=gloss>Preview glossary</button> <button id=transcribe>Map Indic script</button><p>Choose Hindi or Kannada to map corresponding Devanagari and Kannada letters. This preserves unsupported characters and does not translate meaning.</p><p>'+words.length+' common labels and phrases. Unmatched text stays unchanged.</p>'+(offline?'Start the Python app for model translation.':'<hr><h2>Free text</h2><button id=online>Review online translation</button><p>Optional · send up to ten selected texts to Google after confirmation.</p><h2>Local Ollama</h2><p>Send up to 30 distinct texts to your installed model on this computer. Check every translation.</p><input id=model value="gemma3:4b"><button id=llm>Translate selection</button><p id=translationStatus></p>'))
+ $('transcribe').onclick=()=>{
+ let dest=$('target').value;if(dest==='English')return alert('Select Hindi or Kannada')
+ $('modal').close();preview(cells.map(([i,j,x])=>[i,j,x,transcribe(x,dest)]).filter(c=>c[2]!==c[3]))
+ }
+ $('gloss').onclick=()=>{let i=langs.indexOf($('target').value);$('modal').close();preview(cells.map(([r,j,x])=>[r,j,x,lexicon.get(key(x))?.[i]??x]).filter(c=>c[2]!==c[3]))}
+ if(!offline)$('online').onclick=()=>onlinePreview(cells)
+ if(!offline)$('llm').onclick=async()=>{
+ let texts=[...new Set(cells.map(c=>c[2]).filter(x=>/\p{L}/u.test(x)))]
+ let snapshot=data
+ try{
+ $('llm').disabled=true;$('translationStatus').textContent='Translating…'
+ let result=await api('/translate',{texts,target:$('target').value,model:$('model').value})
+ if(snapshot!==data||!$('translationStatus')||!$('modal').open)return
+ let map=new Map(texts.map((x,i)=>[x,result.texts[i]]))
+ $('modal').close();preview(cells.map(([i,j,x])=>[i,j,x,map.get(x)??x]).filter(c=>c[2]!==c[3]))
+ }catch(e){if($('translationStatus')){$('translationStatus').textContent=e.message;$('llm').disabled=false}}
+ }
+}
+function connect(){
+ popup('Connect data','<h2>SQLite file</h2><p>Choose a trusted .db, .sqlite or .sqlite3 file using Import file. Switch tables with the sheet selector. Requires the Python app.</p><hr>'+(offline?'':'<h2>Configured database</h2><p>Read a table from a server-configured PostgreSQL, MySQL or SQLite database.</p><button onclick="dbConnect()">List tables</button><p id=dbChoice></p><hr>')+'<h2>Public JSON API</h2><p>Read an array of flat objects from a public HTTPS endpoint that allows browser requests. No credentials are sent. Use only trusted URLs.</p><input id=endpoint style="width:100%" placeholder="https://…"><p><button class=go id=getJson>Import JSON</button></p><p id=apiMessage></p>')
+ $('getJson').onclick=async()=>{
+ try{
+ let url=new URL($('endpoint').value)
+ if(url.protocol!=='https:'||url.username||url.password)throw Error('Use HTTPS without credentials')
+ let res=await fetch(url,{credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(20000)})
+ if(!res.ok)throw Error('HTTP '+res.status)
+ let txt=await res.text();if(txt.length>12000000)throw Error('JSON too large')
+ let a=JSON.parse(txt)
+ if(!Array.isArray(a)||!a.length||a.some(x=>!x||typeof x!=='object'||Array.isArray(x)))throw Error('Expected an array of records')
+ let fields=[...new Set(a.flatMap(Object.keys))]
+ if(!fields.length||fields.length>200||fields.length*a.length>200000)throw Error('Check field count or reduce response size')
+ let d={name:url.hostname,cols:fields,sheets:[],rows:a.map(r=>fields.map(k=>!Object.hasOwn(r,k)||r[k]==null?'':typeof r[k]==='object'?JSON.stringify(r[k]):String(r[k])))}
+ if(!$('modal').open||!$('getJson')||changes.length&&!confirm('Replace the active dataset?'))return
+ $('modal').close();$('sheet').hidden=true;$('origin').textContent='JSON API';init(d)
+ }catch(e){if($('apiMessage'))$('apiMessage').textContent=e.message}
+ }
+}
+
+
+init({name:'Branch directory',cols:['ID','Name','City','Units'],rows:[['001','  Rohan  Naik','Bangalore','12'],['002','प्रिया  शर्मा','मुंबई','२१'],['003','  ಕಿರಣ್','ಬೆಂಗಳೂರು','೪೫'],['004','Anita','Bengaluru',''],['005','ರವಿ Kumar','Mumbai','18'],['006','सुमन','बेंगलुरु','१५'],['006','सुमन','बेंगलुरु','१५'],['007','  Meera','ಮುಂಬೈ','7']]})
+</script></html>

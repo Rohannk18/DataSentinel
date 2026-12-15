@@ -1,0 +1,15 @@
+services:
+  studio:
+    build: .
+    ports:
+      - "127.0.0.1:7843:7843"
+    volumes:
+      - state:/store
+      - ./inbox:/store/inbox:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://127.0.0.1:7843/',timeout=4)"]
+      interval: 20s
+      timeout: 6s
+      retries: 3
+volumes:
+  state: {}

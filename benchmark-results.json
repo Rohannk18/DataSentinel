@@ -1,0 +1,12 @@
+{
+  "platform": "Windows",
+  "chrome": "158.0.8127.108",
+  "rows": 100000,
+  "cells": 200000,
+  "bytes": 2438898,
+  "python_profile_median_s": 3.201,
+  "offline_import_s": 3.957,
+  "preview_review_and_apply_s": 4.451,
+  "changed": 99998,
+  "undo_verified": true
+}
