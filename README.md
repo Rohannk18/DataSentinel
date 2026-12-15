@@ -1,6 +1,6 @@
 # DataSentinel
 
-[Try the live demo](https://datasentinel-rohan.tealdormouse32.chatgpt.site/) · [Quick walkthrough](#five-minute-demo) · [Benchmark results](benchmark-results.json)
+[Try the live demo](https://datasentinel-rohan.netlify.app/) · [Quick walkthrough](#five-minute-demo) · [Benchmark results](benchmark-results.json)
 
 DataSentinel helps analysts find incomplete records, review proposed fixes and save a clean workbook. Select a few cells, define a condition or apply a pipeline across the table. Every proposed change can be reviewed before it is applied.
 
@@ -8,7 +8,7 @@ DataSentinel helps analysts find incomplete records, review proposed fixes and s
 
 | Edition | Capabilities |
 | --- | --- |
-| Public demo | Synthetic sample, CSV and text import, multilingual cleaning, turnover sorting and Excel export in the browser |
+| Public demo | Synthetic sample, Excel and worksheet selection, CSV and text import, multilingual cleaning, turnover sorting and Excel export in the browser |
 | Local application | Python and Flask server, Excel and Parquet import, SQL connectors, optional translation, SQLite checkpoints and scheduled file monitoring |
 
 **Performance.** A Windows Chrome test loaded 100,000 synthetic rows in 3.96 seconds and applied 99,998 reviewed edits in 4.45 seconds including preview. The test verified full undo. See [the benchmark script](benchmark.py) to reproduce the run.
@@ -21,7 +21,15 @@ On Windows with Python 3.13, double-click Start.cmd. Keep the console open and u
     .venv\Scripts\python.exe -m pip install -r requirements.txt
     .venv\Scripts\python.exe app.py
 
-For offline use, open index.html directly. CSV, TSV, TXT, LOG, transformations and the glossary work without Python. Monitoring, Excel, SQLite, Parquet, Ollama and server checkpoints need the server. Offline checkpoints use browser storage, which may be unavailable, cleared or full. Export important results. Browser storage is separate from server storage.
+## Netlify browser edition
+
+Open [DataSentinel on Netlify](https://datasentinel-rohan.netlify.app/) or open [netlify/index.html](netlify/index.html) locally. Select **Import file** and choose an Excel workbook (.xlsx, .xls or .xlsm), CSV, TSV, TXT or LOG file. For a workbook with multiple sheets, use the sheet selector to switch tables. The first populated row supplies column names. Export any edits before switching sheets.
+
+The bundled SheetJS Community Edition 0.20.3 reader runs in a browser worker. Workbook data stays on your device. Macros are not executed. The reader imports cell values, not a working copy of the original formulas or macros. Limits are 12 MB per file, 200 columns and 200,000 data cells per sheet. The SheetJS Apache 2.0 license is embedded in the HTML.
+
+Netlify publishes only the **netlify** directory. No build command is needed. For manual deployment, upload that directory or its index.html file. The root index.html is the separate local Flask interface. Monitoring, SQLite, Parquet, Ollama and server checkpoints need the Python server.
+
+Offline checkpoints use browser storage, which may be unavailable, cleared or full. Export important results. Browser storage is separate from server storage.
 
 ## Five-minute demo
 
